@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InterviewFit: interview prep from any job description | Asmita Parmar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eef6f1);--mute:light-dark(#555,#a9bcb2);--line:light-dark(#e6e6e6,#1d3a2d);--card:light-dark(#f6faf8,#0a2318);--blue:#00a86b;--pk:light-dark(#ffd6e0,#4a2531);--pkink:light-dark(#5a1228,#ffd6e0);--coral:#d6336c;--ok:#00a86b;--warn:#c2410c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 10px}h2{font-size:26px;font-weight:800}h3{font-size:18px;font-weight:800}
+p{margin:0 0 10px}.w{max-width:1200px;margin:0 auto;padding:0 18px}.mute{color:var(--mute)}.small{font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;border-radius:8px;border:2px solid var(--ink);background:transparent;padding:8px 16px;font-weight:700;cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea,input,select{width:100%;border:2px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+label{font-weight:700;font-size:15px;display:block;margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:30px 0 26px}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:800;max-width:20ch}
+.top p{font-size:18px;max-width:62ch;opacity:.95}
+.top .by{font-weight:600;font-size:15px;opacity:.85;margin-bottom:8px}
+.how{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.how span{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+</style>
+<header class="top"><div class="w">
+ <div class="by">AI product prototype · Asmita Parmar</div>
+ <h1>InterviewFit: paste a job description, practise the interview it predicts</h1>
+ <p>Most candidates prepare with generic question lists. InterviewFit reads the job description, finds what this team is hiring for, and gives you the questions they are likely to ask, what a strong answer covers, and feedback on your practice answers.</p>
+ <div class="how"><span>1 · Paste a job description</span><span>2 · Get skills and 8 tailored questions</span><span>3 · Check the quality score</span><span>4 · Practise and get feedback</span></div>
+</div></header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:26px;padding:26px 18px 40px}
+aside.panel{align-self:start}@media(min-width:861px){aside.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:12px;padding:18px}
+.field{margin-bottom:14px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:14px}
+.mode button{border:0;min-height:40px}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:14px;color:var(--mute);margin-top:6px}
+.status{font-size:14px;margin-top:10px;min-height:20px}
+.status.err{color:var(--warn);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+</style>
+<main class="w app">
+ <aside class="panel" aria-label="Inputs">
+  <div class="mode" role="group" aria-label="Mode">
+   <button type="button" id="mSample" aria-pressed="true">Sample mode</button>
+   <button type="button" id="mLive" aria-pressed="false">Live AI mode</button>
+  </div>
+  <div id="sampleBox">
+   <p class="small mute" style="margin:0 0 12px">Try the app without a key: it loads a made-up job description and results that were generated in advance.</p>
+  </div>
+  <div id="liveBox" hidden>
+   <div class="field">
+    <label for="key">Gemini API key</label>
+    <input id="key" type="password" autocomplete="off" placeholder="Paste a free key from Google AI Studio">
+    <div class="note">Free from aistudio.google.com. The key stays in this browser tab and is sent only to Google's Gemini API. Close the tab to clear it.</div>
+   </div>
+   <div class="field">
+    <label for="model">Model</label>
+    <select id="model" disabled><option>Add your key to load models</option></select>
+   </div>
+   <div class="field">
+    <label for="pv">Prompt version</label>
+    <select id="pv"><option value="v2">v2: strict rules (recommended)</option><option value="v1">v1: basic</option></select>
+    <div class="note">Run the same job description with both versions to compare them in the eval log.</div>
+   </div>
+  </div>
+  <div class="field">
+   <label for="howPref">Practise answers by</label>
+   <select id="howPref"><option value="type">Typing</option><option value="speak">Speaking</option></select>
+   <div class="note">You can switch for each question too.</div>
+  </div>
+  <div class="field" id="vlangField" hidden>
+   <label for="vlang">Voice practice language</label>
+   <select id="vlang"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="hi-IN">Hindi</option></select>
+  </div>
+  <div class="field">
+   <label for="jd">Job description</label>
+   <textarea id="jd" rows="9" placeholder="Paste the full job description here"></textarea>
+  </div>
+  <div class="field">
+   <label for="bg">Your background (optional)</label>
+   <textarea id="bg" rows="4" placeholder="A few lines about your experience, so the app can spot gaps"></textarea>
+  </div>
+  <div class="row">
+   <button type="button" class="pri" id="go">Analyse job description</button>
+   <button type="button" id="loadSample">Load sample</button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+ </aside>
+
+ <section aria-label="Results" id="out">
+  <div class="panel" id="empty"><h2>Your interview plan appears here</h2><p class="mute">Load the sample, or switch to Live AI mode and paste any product, analyst or engineering job description.</p></div>
+ </section>
+</main>
+
+<style>
+.res{display:grid;gap:18px}
+.snap{border-left:6px solid var(--blue);padding:4px 0 4px 16px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:4px;background:var(--line);margin:0 6px 6px 0}
+.tag.c{background:var(--blue);color:#fff}
+.comps{display:grid;gap:10px}
+.comp{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center;background:var(--card);border-radius:8px;padding:12px 14px}
+.comp q{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.evals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.ev{background:var(--card);border-radius:8px;padding:12px 14px;border-top:5px solid var(--ok)}
+.ev.bad{border-top-color:var(--warn);background:var(--pk);color:var(--pkink)}.ev.bad span{color:var(--pkink)}
+.ev b{display:block;font-size:26px;font-weight:800;line-height:1.1}.ev span{font-size:13px;color:var(--mute)}
+.qs{display:grid;gap:12px}
+.q{background:var(--card);border-radius:10px;padding:16px}
+.q h3{font-size:18px}
+.q ul{margin:6px 0 0;padding-left:20px}
+.q details{margin-top:10px}.q summary{cursor:pointer;font-weight:700;min-height:32px}
+.fb{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.scores{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.scores span{background:var(--bg);border-radius:6px;padding:4px 10px;font-weight:700;font-size:14px}
+.chk label{font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.chk input{width:auto;margin-top:4px}
+.gap{background:var(--pk);color:var(--pkink);border-radius:6px;padding:10px 14px;border-left:0;padding-left:12px;margin-bottom:10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+
+<style>
+.log{padding:0 0 30px}
+.log .panel{overflow:hidden}
+.log table{border-collapse:collapse;width:100%;font-size:14px}
+.log th,.log td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.log th{font-weight:800}
+.scroll{overflow-x:auto}
+.cost{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.cost div{flex:1 1 200px}
+.run{font-size:14px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap}
+.run b{color:var(--ink)}
+.rate{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.rate button{min-height:36px;padding:4px 12px;font-size:14px;border-width:2px}
+.rate button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.voice{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.voice .rec{border-color:var(--pk);background:var(--pk);color:var(--pkink)}
+.voice .rec[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.how2{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin:6px 0 10px}
+.how2 button{border:0;min-height:38px;font-size:15px}
+.how2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:14px;color:var(--mute);margin:0 0 6px}
+.vstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.vstats span{background:var(--bg);border-radius:6px;padding:4px 10px;font-weight:700;font-size:14px}
+</style>
+<section class="w log" id="logSec" hidden>
+ <div class="panel">
+  <h2>Eval log</h2>
+  <p class="small mute">Every live run is saved in this browser with its quality scores, your usefulness ratings, time and tokens. Run the same job descriptions with prompt v1 and v2 to compare them.</p>
+  <h3>Prompt v1 vs v2</h3>
+  <div class="scroll"><table id="cmp"></table></div>
+  <div class="cost">
+   <div><label for="pin">Price per 1M input tokens (USD, optional)</label><input id="pin" type="number" min="0" step="0.01" placeholder="From the Gemini pricing page"></div>
+   <div><label for="pout">Price per 1M output tokens (USD, optional)</label><input id="pout" type="number" min="0" step="0.01" placeholder="From the Gemini pricing page"></div>
+  </div>
+  <h3>All runs</h3>
+  <div class="scroll"><table id="runs"></table></div>
+  <div class="tools" style="margin-top:12px"><button type="button" id="copyCsv">Copy as CSV</button><button type="button" id="dlCsv">Download CSV</button><button type="button" id="clearLog">Clear log</button></div>
+ </div>
+</section>
+
+<style>
+.about{border-top:1px solid var(--line);padding:30px 0 44px}
+.about .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+</style>
+<section class="about"><div class="w">
+ <h2>How it works and how quality is checked</h2>
+ <div class="g">
+  <div><h3>The problem</h3><p>Job seekers prepare with generic question lists, so they practise answers that don't match what a specific team cares about.</p></div>
+  <div><h3>The AI step</h3><p>A Gemini model reads the job description and returns structured JSON: the skills it asks for, with quotes as evidence, eight tailored questions, what a strong answer covers, and gaps against your background.</p></div>
+  <div><h3>Built-in quality checks (evals)</h3><p>Every result is scored in the browser, without AI: how many questions use the job description's own words, how many skills have a question, how varied the question types are, and whether any questions repeat.</p></div>
+  <div><h3>Voice practice and eval log</h3><p>Answer out loud and the browser types what you say, then shows your speaking time, pace and filler words. Live runs are logged with scores, ratings, time and tokens, so prompt versions can be compared.</p></div>
+  <div><h3>Limits</h3><p>AI can still misread a job description or give generic feedback, so the scores flag weak results instead of hiding them. Live mode needs your own free Gemini key; nothing is stored on a server.</p></div>
+ </div>
+ <p class="small mute" style="margin-top:18px">Built by Asmita Parmar with the Gemini API. Sample results were generated in advance so the app can be tried without a key. Not affiliated with Google.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const el=(t,attrs={},...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(attrs)){if(k==='text')e.textContent=v;else if(k==='cls')e.className=v;else e.setAttribute(k,v)}for(const c of kids){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+
+const SAMPLE_JD=`Associate Product Manager, Nuvo (sample job description made up for this demo)
+Nuvo is a Series A AI study app used by 400,000 college students in India. Students upload their notes and get quizzes, flashcards and short audio summaries in English and Hindi.
+What you will do:
+- Own the quiz and flashcard experience end to end, working with 2 engineers and a designer
+- Talk to students every week and turn what you learn into clear product specs
+- Define success metrics for new features and run A/B tests with our data analyst
+- Work with our ML engineer to improve answer quality and reduce wrong quiz answers
+- Track weekly active learners and 4-week retention, and explain what moves them
+What we are looking for:
+- 0 to 2 years of experience in product, engineering, analytics or a related field
+- Strong written communication and comfort with SQL
+- Curiosity about how students learn and how AI products fail
+- Bonus: you have built something with an LLM API`;
+const SAMPLE_BG=`About 1.5 years as a DevOps engineer at a fintech startup: monitoring dashboards, root-cause analysis of user-facing failures, writing fix guides for other teams. Completed a 30-day product program with an A/B test analysis in SQL and an AI product case study.`;
+const SAMPLE={role_summary:"Nuvo wants a hands-on APM who will own its quiz and flashcard features, learn from students every week, and use metrics and experiments to improve both engagement and the accuracy of AI-generated quizzes.",
+competencies:[
+ {name:"User research with students",weight:5,evidence:"Talk to students every week"},
+ {name:"Metrics and experimentation",weight:5,evidence:"Define success metrics for new features and run A/B tests"},
+ {name:"AI quality and failure modes",weight:4,evidence:"reduce wrong quiz answers"},
+ {name:"Working with engineers and design",weight:4,evidence:"working with 2 engineers and a designer"},
+ {name:"Writing clear specs",weight:3,evidence:"turn what you learn into clear product specs"},
+ {name:"SQL and data comfort",weight:3,evidence:"comfort with SQL"}],
+questions:[
+ {q:"Our quizzes are generated from students' own notes. How would you decide whether a wrong quiz answer is a model problem or a notes problem, and what would you do about each?",competency:"AI quality and failure modes",type:"AI",why:"The role explicitly owns reducing wrong quiz answers with the ML engineer.",strong:["Separates causes: messy or wrong source notes versus the model misreading them","Proposes a test set of real notes with known correct answers to measure error rates","Suggests product fixes too, such as flagging low-confidence questions or letting students report errors"]},
+ {q:"Weekly active learners went up 15% last month but 4-week retention went down. What might explain that, and how would you dig in?",competency:"Metrics and experimentation",type:"Analytical",why:"The JD asks you to track both metrics and explain what moves them.",strong:["Notices that a spike in new users can lift weekly actives while diluting retention","Breaks retention down by cohort, acquisition channel and feature use","Names the queries or charts they would build first, and what result would change their mind"]},
+ {q:"Tell me about a time you turned feedback from users into a change that engineers built. What did you write down for them?",competency:"Writing clear specs",type:"Behavioral",why:"The role turns weekly student conversations into specs for a small team.",strong:["A specific story with a real user problem, not a general claim","Shows what the spec contained: problem, scope, acceptance criteria, edge cases","Gives the outcome and what they would write differently now"]},
+ {q:"You get five interviews with students this week about flashcards. Who would you talk to and what would you ask?",competency:"User research with students",type:"Product sense",why:"Weekly student research is a core part of the job.",strong:["Chooses a mix: heavy users, students who churned, and Hindi-first students","Asks about past behaviour (the last time they revised) rather than opinions about features","Explains how they would turn answers into one or two decisions"]},
+ {q:"Design an A/B test for a new 'explain this answer' button on quiz questions. What is your primary metric and what is your guardrail?",competency:"Metrics and experimentation",type:"Analytical",why:"You will run A/B tests with the data analyst on new features.",strong:["Picks a primary metric tied to learning or retention, such as quiz completion or 4-week retention, not button clicks","Adds guardrails such as wrong-answer reports and time per quiz","Mentions sample size, test length and checking that the split is even"]},
+ {q:"Tell me about a time you disagreed with an engineer about how to build something. How did it end?",competency:"Working with engineers and design",type:"Behavioral",why:"You will work daily with two engineers and a designer.",strong:["Shows they understood the engineer's constraint before pushing back","Uses data or user evidence rather than authority","Describes the outcome and the working relationship afterwards"]},
+ {q:"Write a SQL query, or describe one, that finds students who were active in their first week but not in week four.",competency:"SQL and data comfort",type:"Technical",why:"The JD asks for comfort with SQL and tracks 4-week retention.",strong:["Groups activity by student and week number since sign-up","Uses a join or a CASE expression to compare week 1 and week 4 activity","Mentions edge cases such as students who signed up less than four weeks ago"]},
+ {q:"Hindi-speaking students retain worse than English-speaking ones. What three hypotheses would you test first?",competency:"User research with students",type:"Product sense",why:"Nuvo serves English and Hindi users and cares about retention.",strong:["Hypotheses on content quality in Hindi, onboarding language, and different study patterns","A cheap way to test each, such as interviews, a funnel split or a small experiment","Prioritises by likely impact and ease of testing"]}],
+gaps:[
+ {gap:"No formal product title yet",prepare:"Lead with your projects and the user-facing debugging work from your DevOps role, framed as problem, action and result."},
+ {gap:"Limited hands-on work with LLM quality",prepare:"Prepare one concrete example of how you would build a small test set to measure wrong answers, using your case study as a base."},
+ {gap:"No experience running live A/B tests",prepare:"Walk through your Cookie Cats analysis as if you had owned the test, including what you would do about the uneven split."}]};
+
+const STOP=new Set("about above after again against also among another being below between both could does doing during each every from further have having here into itself just more most other over same should some such than that their them then there these they this those through under until very what when where which while will with would your yours ours year years team work working role you we our and the for are but not can who how all any new use used using within across including strong like make makes well part based help its has was get per one two her his she him out own way may day let did had got yet too off see".split(" "));
+const words=t=>(t.toLowerCase().match(/[a-z\u0900-\u097f][a-z\u0900-\u097f0-9+#/-]{2,}/g)||[]).filter(w=>!STOP.has(w));
+const stem=w=>w.slice(0,5);
+function keywords(jd){const c={};for(const w of words(jd))c[stem(w)]=(c[stem(w)]||0)+1;return new Set(Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,40).map(x=>x[0]))}
+function jacc(a,b){const A=new Set(words(a).map(stem)),B=new Set(words(b).map(stem));let i=0;for(const x of A)if(B.has(x))i++;return i/Math.max(1,A.size+B.size-i)}
+function scores(jd,r){
+ const K=keywords(jd);const qs=r.questions||[];
+ const spec=qs.filter(q=>{let n=0;for(const w of new Set(words(q.q).map(stem)))if(K.has(w))n++;return n>=2}).length;
+ const names=(r.competencies||[]).map(c=>c.name);
+ const covered=names.filter(n=>qs.some(q=>(q.competency||'').toLowerCase()===n.toLowerCase())).length;
+ const types=new Set(qs.map(q=>(q.type||'').toLowerCase()).filter(Boolean)).size;
+ let dup=0;for(let i=0;i<qs.length;i++)for(let j=i+1;j<qs.length;j++)if(jacc(qs[i].q,qs[j].q)>0.5)dup++;
+ return{qs,spec,names,covered,types,dup,specP:qs.length?spec/qs.length:0,covP:names.length?covered/names.length:0};
+}
+function evaluate(jd,r){
+ const{qs,spec,names,covered,types,dup}=scores(jd,r);
+ return [
+  {label:"Specific to this job",value:qs.length?Math.round(100*spec/qs.length)+"%":"–",ok:qs.length&&spec/qs.length>=0.6,note:"Questions using at least 2 key words from the job description (target 60%+)"},
+  {label:"Skills covered",value:covered+" of "+names.length,ok:names.length&&covered/names.length>=0.8,note:"Skills found in the job description with at least one question (target 80%+)"},
+  {label:"Question types",value:String(types),ok:types>=4,note:"Different kinds of question, such as behavioral or analytical (target 4+)"},
+  {label:"Repeated questions",value:String(dup),ok:dup===0,note:"Pairs of questions that are too similar (target 0)"}];
+}
+
+let mode="sample",current=null,currentJD="",currentSample=true,currentRun=null;
+const setStatus=(t,err)=>{const s=$("status");s.textContent=t;s.className="status"+(err?" err":"")};
+function setMode(m){mode=m;$("mSample").setAttribute("aria-pressed",m==="sample");$("mLive").setAttribute("aria-pressed",m==="live");$("sampleBox").hidden=m!=="sample";$("liveBox").hidden=m!=="live";setStatus("")}
+try{const hp=localStorage.getItem("interviewfit_how");if(hp)$("howPref").value=hp}catch(e){}
+window.updateLangVis=()=>{$("vlangField").hidden=!($("howPref").value==="speak"||document.querySelector('.how2 button:nth-child(2)[aria-pressed="true"]'))};
+updateLangVis();
+$("howPref").addEventListener("change",()=>{updateLangVis();try{localStorage.setItem("interviewfit_how",$("howPref").value)}catch(e){}if(current)render(currentJD,current,currentSample,currentRun)});
+$("mSample").addEventListener("click",()=>setMode("sample"));
+$("mLive").addEventListener("click",()=>setMode("live"));
+$("loadSample").addEventListener("click",()=>{$("jd").value=SAMPLE_JD;$("bg").value=SAMPLE_BG;if(mode==="sample"){render(SAMPLE_JD,SAMPLE,true);setStatus("Sample loaded. These results were generated in advance.")}else setStatus("Sample job description loaded. Press Analyse to run it live.")});
+
+const API="https://generativelanguage.googleapis.com/v1beta/";
+let keyTimer=null;
+$("key").addEventListener("input",()=>{clearTimeout(keyTimer);keyTimer=setTimeout(loadModels,600)});
+async function loadModels(){
+ const key=$("key").value.trim();const sel=$("model");
+ if(key.length<20){sel.disabled=true;sel.replaceChildren(el("option",{text:"Add your key to load models"}));return}
+ setStatus("Checking your key and loading models…");
+ try{
+  const r=await fetch(API+"models?pageSize=200",{headers:{"x-goog-api-key":key}});
+  if(!r.ok)throw new Error(r.status===400||r.status===403?"That key was not accepted. Check it in Google AI Studio.":"Could not load models (error "+r.status+").");
+  const d=await r.json();
+  const ver=n=>{const m=n.match(/(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
+  const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/flash/i.test(m.name)&&!/(image|tts|live|audio|embed|vision|thinking-exp)/i.test(m.name))
+   .sort((a,b)=>(/preview|exp/i.test(a.name)-/preview|exp/i.test(b.name))||(ver(b.name.replace("models/gemini-",""))-ver(a.name.replace("models/gemini-","")))||(/lite/i.test(a.name)-/lite/i.test(b.name)));
+  if(!ms.length)throw new Error("No Flash models are available for this key.");
+  sel.replaceChildren(...ms.map(m=>el("option",{value:m.name,text:(m.displayName||m.name.replace("models/",""))})));sel.disabled=false;
+  setStatus("Key accepted. "+ms.length+" models available.");
+ }catch(e){sel.disabled=true;setStatus(e.message||"Could not reach the Gemini API.",true)}
+}
+async function gemini(prompt){
+ const key=$("key").value.trim(),model=$("model").value;
+ if(!key||$("model").disabled)throw new Error("Add a valid Gemini API key first.");
+ const t0=performance.now();
+ const r=await fetch(API+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+ if(r.status===429)throw new Error("Rate limit reached on your free key. Wait a minute and try again.");
+ if(!r.ok)throw new Error("The model returned an error ("+r.status+"). Try another model.");
+ const d=await r.json();
+ const txt=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").replace(/^```(?:json)?|```$/g,"").trim();
+ const u=d.usageMetadata||{};
+ const meta={ms:Math.round(performance.now()-t0),inTok:u.promptTokenCount||0,outTok:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),model:(($("model").selectedOptions[0]||{}).textContent||model)};
+ try{return{data:JSON.parse(txt),meta}}catch(e){throw new Error("The model's answer was not valid JSON. Try again.")}
+}
+const GEN=(jd,bg)=>`You are an experienced hiring manager for product, analyst and engineering roles at startups.
+Read the job description and return JSON only, in exactly this shape:
+{"role_summary":string,"competencies":[{"name":string,"weight":1-5,"evidence":string}],"questions":[{"q":string,"competency":string,"type":"Product sense"|"Behavioral"|"Analytical"|"Technical"|"AI","why":string,"strong":[string,string,string]}],"gaps":[{"gap":string,"prepare":string}]}
+Rules:
+- 4 to 6 competencies. "evidence" is a short exact quote from the job description, at most 12 words. "weight" is how central the skill is.
+- Exactly 8 questions. Every question must mention something specific from the job description: a product, user group, metric, tool or responsibility. No generic questions such as "tell me about yourself".
+- Each question's "competency" must exactly match one competency name. Use at least 4 different types.
+- "why" says in one sentence which part of the job description the question comes from. "strong" lists three things a strong answer covers.
+- "gaps": up to 3, only if a background is given; otherwise an empty list.
+- If the text is not a job description, return {"error":"short reason"}.
+Job description:
+"""${jd}"""
+Candidate background:
+"""${bg||"Not given"}"""`;
+const GEN1=(jd,bg)=>`Read this job description and return JSON only in this shape:
+{"role_summary":string,"competencies":[{"name":string,"weight":1-5,"evidence":string}],"questions":[{"q":string,"competency":string,"type":string,"why":string,"strong":[string,string,string]}],"gaps":[{"gap":string,"prepare":string}]}
+Give 4 to 6 competencies, 8 interview questions with what a strong answer covers, and up to 3 gaps if a background is given.
+Job description:
+"""${jd}"""
+Candidate background:
+"""${bg||"Not given"}"""`;
+const FB=(q,answer)=>`You are a direct, fair interviewer for a startup. Score the candidate's answer and return JSON only:
+{"scores":{"structure":1-5,"specificity":1-5,"relevance":1-5},"worked":[string],"improve":[string],"better_opening":string}
+Structure: is there a clear situation, action and result, or a clear framework. Specificity: real examples, numbers and details. Relevance: does it answer this question and cover these points: ${JSON.stringify(q.strong)}.
+Give at most 2 items in "worked" and 3 in "improve". "better_opening" is a stronger first sentence in the candidate's voice. Do not invent facts about the candidate.
+Question: """${q.q}"""
+Answer: """${answer}"""`;
+
+$("go").addEventListener("click",async()=>{
+ const jd=$("jd").value.trim(),bg=$("bg").value.trim();
+ if(mode==="sample"){
+  if(!jd||jd===SAMPLE_JD){$("jd").value=SAMPLE_JD;if(!bg)$("bg").value=SAMPLE_BG;render(SAMPLE_JD,SAMPLE,true);setStatus("Sample results loaded. They were generated in advance.");}
+  else setStatus("Sample mode only shows the sample. Switch to Live AI mode and add a free Gemini key to analyse your own job description.",true);
+  return}
+ if(jd.length<200){setStatus("Paste a full job description (at least a few lines).",true);return}
+ $("go").disabled=true;setStatus("Reading the job description… this takes about 10 to 20 seconds.");
+ try{const pv=$("pv").value;const res=await gemini(pv==="v1"?GEN1(jd,bg):GEN(jd,bg));const r=res.data;if(r.error)throw new Error("The model says: "+r.error);if(!Array.isArray(r.questions)||!r.questions.length)throw new Error("No questions came back. Try again.");
+  const sc=scores(jd,r);const run={id:Date.now().toString(36),at:new Date().toLocaleString(),job:(jd.split("\n").find(x=>x.trim())||"").trim().slice(0,60),model:res.meta.model,pv,ms:res.meta.ms,inTok:res.meta.inTok,outTok:res.meta.outTok,spec:sc.specP,cov:sc.covP,types:sc.types,dup:sc.dup,ratings:{}};
+  LOG.push(run);saveLog();render(jd,r,false,run);drawLog();setStatus("Done in "+(run.ms/1000).toFixed(1)+" s. Rate each question to build your eval log.")}
+ catch(e){setStatus(e.message||"Something went wrong.",true)}
+ finally{$("go").disabled=false}
+});
+
+function render(jd,r,isSample,run){
+ current=r;currentJD=jd;currentSample=isSample;currentRun=run||null;const out=$("out");out.replaceChildren();
+ const res=el("div",{cls:"res"});
+ if(run)res.append(el("div",{cls:"run"},el("span",{},"Time ",el("b",{text:(run.ms/1000).toFixed(1)+" s"})),el("span",{},"Input ",el("b",{text:run.inTok.toLocaleString()+" tokens"})),el("span",{},"Output ",el("b",{text:run.outTok.toLocaleString()+" tokens"})),el("span",{},"Model ",el("b",{text:run.model})),el("span",{},"Prompt ",el("b",{text:run.pv}))));
+ const snap=el("div",{cls:"snap"},el("h2",{text:"What this team is hiring for"}),el("p",{text:r.role_summary||""}));
+ if(isSample)snap.append(el("p",{cls:"small mute",text:"Sample result, generated in advance for a made-up job description."}));
+ res.append(snap);
+ const comps=el("div",{cls:"comps"});
+ for(const c of r.competencies||[]){const w=Math.max(1,Math.min(5,+c.weight||1));const m=el("div",{cls:"meter"});const i=el("i");i.style.width=(w*20)+"%";m.append(i);
+  comps.append(el("div",{cls:"comp"},el("div",{},el("b",{text:c.name||""}),el("q",{text:c.evidence||""})),m))}
+ res.append(el("div",{},el("h2",{text:"Skills, with evidence from the job description"}),comps));
+ const ev=el("div",{cls:"evals"});
+ for(const e of evaluate(jd,r))ev.append(el("div",{cls:"ev"+(e.ok?"":" bad"),title:e.note},el("b",{text:e.value}),el("span",{text:e.label+": "+e.note})));
+ res.append(el("div",{},el("h2",{text:"Quality check"}),el("p",{cls:"small mute",text:"Scored in your browser without AI. Pink means review those questions before practising."}),ev));
+ const qs=el("div",{cls:"qs"});
+ (r.questions||[]).forEach((q,i)=>{
+  const card=el("article",{cls:"q"});
+  card.append(el("div",{},el("span",{cls:"tag c",text:q.type||"Question"}),el("span",{cls:"tag",text:q.competency||""})));
+  card.append(el("h3",{text:(i+1)+". "+(q.q||"")}));
+  card.append(el("p",{cls:"small mute",text:"Why they'd ask: "+(q.why||"")}));
+  const rate=el("div",{cls:"rate"},el("span",{text:"Would a real interviewer ask this?"}));
+  const yes=el("button",{type:"button",text:"Useful","aria-pressed":"false"}),no=el("button",{type:"button",text:"Not useful","aria-pressed":"false"});
+  const prev=run&&run.ratings[i];if(prev===1)yes.setAttribute("aria-pressed","true");if(prev===0)no.setAttribute("aria-pressed","true");
+  const setR=v=>{yes.setAttribute("aria-pressed",v===1);no.setAttribute("aria-pressed",v===0);if(run){run.ratings[i]=v;saveLog();drawLog()}};
+  yes.addEventListener("click",()=>setR(1));no.addEventListener("click",()=>setR(0));rate.append(yes,no);card.append(rate);
+  const det=el("details");det.append(el("summary",{text:"What a strong answer covers"}));const ul=el("ul");for(const s of q.strong||[])ul.append(el("li",{text:s}));det.append(ul);card.append(det);
+  const pr=el("details");pr.append(el("summary",{text:"Practise this question"}));
+  const ta=el("textarea",{rows:"5",placeholder:"Type your answer as you would say it",id:"ans"+i,"aria-label":"Your answer to question "+(i+1)});
+  const tBtn=el("button",{type:"button",text:"Type","aria-pressed":"true"}),sBtn=el("button",{type:"button",text:"Speak","aria-pressed":"false"});
+  const how=el("div",{cls:"how2",role:"group","aria-label":"Answer by typing or speaking"},tBtn,sBtn);
+  const hint=el("p",{cls:"hint"});
+  const btn=el("button",{type:"button",text:mode==="live"&&!isSample?"Get AI feedback":"Check my answer"});
+  const fb=el("div",{cls:"fb",role:"status","aria-live":"polite"});
+  btn.addEventListener("click",()=>feedback(q,ta.value.trim(),fb,btn,isSample));
+  const vs=el("div",{cls:"vstats","aria-live":"polite"});
+  const mic=el("button",{type:"button",cls:"rec","aria-pressed":"false",text:"Speak your answer"});
+  mic.addEventListener("click",()=>toggleVoice(mic,ta,vs));
+  const setHow=m=>{const sp=m==="speak";tBtn.setAttribute("aria-pressed",!sp);sBtn.setAttribute("aria-pressed",sp);mic.hidden=!sp;
+   hint.textContent=sp?"Press Speak your answer, talk as you would in the interview, then press Stop. You can edit the text before checking it.":"Type your answer as you would say it in the interview.";
+   ta.placeholder=sp?"Your spoken answer will appear here":"Type your answer as you would say it";
+   if(!sp&&window.stopVoice)window.stopVoice(mic);if(window.updateLangVis)updateLangVis()};
+  tBtn.addEventListener("click",()=>setHow("type"));sBtn.addEventListener("click",()=>setHow("speak"));
+  setHow($("howPref").value);setTimeout(()=>window.updateLangVis&&updateLangVis(),0);
+  pr.append(how,hint,ta,el("div",{cls:"voice"},mic,btn),vs,fb);card.append(pr);qs.append(card)});
+ res.append(el("div",{},el("h2",{text:"8 questions to practise"}),qs));
+ if((r.gaps||[]).length){const g=el("div");for(const x of r.gaps)g.append(el("div",{cls:"gap"},el("b",{text:x.gap}),el("p",{style:"margin:0",text:x.prepare})));res.append(el("div",{},el("h2",{text:"Gaps to prepare for"}),g))}
+ const copy=el("button",{type:"button",text:"Copy all questions"});
+ copy.addEventListener("click",async()=>{const t=(r.questions||[]).map((q,i)=>(i+1)+". "+q.q+"\n   Strong answer covers: "+(q.strong||[]).join("; ")).join("\n\n");try{await navigator.clipboard.writeText(t);copy.textContent="Copied"}catch(e){copy.textContent="Copy failed: select the text instead"}setTimeout(()=>copy.textContent="Copy all questions",2500)});
+ res.append(el("div",{cls:"tools"},copy));
+ out.append(res);out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function feedback(q,answer,box,btn,isSample){
+ box.replaceChildren();
+ if(answer.length<40){box.append(el("p",{cls:"small",text:"Write at least a few sentences first."}));return}
+ if(mode!=="live"||isSample){
+  const A=new Set(words(answer).map(stem));
+  const hit=(q.strong||[]).map(s=>{const W=[...new Set(words(s).map(stem))];const n=W.filter(w=>A.has(w)).length;return{s,ok:n>=Math.max(1,Math.ceil(W.length*0.25))}});
+  const hasNum=/\d/.test(answer),hasResult=/\b(result|so that|which led|increased|reduced|improved|learned|outcome)\b/i.test(answer);
+  box.append(el("p",{cls:"small mute",text:"Quick check without AI. Switch to Live AI mode for written feedback."}));
+  const c=el("div",{cls:"chk"});
+  for(const h of hit)c.append(el("label",{},el("span",{text:(h.ok?"✓ ":"○ ")+h.s})));
+  c.append(el("label",{},el("span",{text:(hasNum?"✓ ":"○ ")+"Includes a number or specific detail"})));
+  c.append(el("label",{},el("span",{text:(hasResult?"✓ ":"○ ")+"States a result or what you learned"})));
+  box.append(c);return}
+ btn.disabled=true;box.append(el("p",{cls:"small",text:"Getting feedback…"}));
+ try{const f=await gemini(FB(q,answer));box.replaceChildren();
+  const sc=el("div",{cls:"scores"});for(const[k,v]of Object.entries(f.scores||{}))sc.append(el("span",{text:k[0].toUpperCase()+k.slice(1)+": "+v+"/5"}));box.append(sc);
+  if((f.worked||[]).length){const u=el("ul");f.worked.forEach(x=>u.append(el("li",{text:x})));box.append(el("b",{text:"What worked"}),u)}
+  if((f.improve||[]).length){const u=el("ul");f.improve.forEach(x=>u.append(el("li",{text:x})));box.append(el("b",{text:"To improve"}),u)}
+  if(f.better_opening)box.append(el("p",{},el("b",{text:"Stronger opening: "}),f.better_opening));
+ }catch(e){box.replaceChildren(el("p",{cls:"small",style:"color:var(--warn);font-weight:700",text:e.message||"Could not get feedback."}))}
+ finally{btn.disabled=false}
+}
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const el=(t,attrs={},...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(attrs)){if(k==='text')e.textContent=v;else if(k==='cls')e.className=v;else e.setAttribute(k,v)}for(const c of kids){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem("interviewfit_log")||"[]")}catch(e){LOG=[]}
+window.LOG=LOG;
+window.saveLog=()=>{try{localStorage.setItem("interviewfit_log",JSON.stringify(LOG))}catch(e){}};
+const pct=x=>Math.round(x*100)+"%";
+const useful=r=>{const v=Object.values(r.ratings||{});return v.length?v.filter(x=>x===1).length/v.length:null};
+const price=()=>({i:parseFloat($("pin").value),o:parseFloat($("pout").value)});
+const cost=r=>{const p=price();return(isFinite(p.i)&&isFinite(p.o))?"$"+((r.inTok*p.i+r.outTok*p.o)/1e6).toFixed(4):"–"};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const row=(cells,th)=>{const tr=el("tr");cells.forEach(c=>tr.append(el(th?"th":"td",{text:c})));return tr};
+window.drawLog=()=>{
+ $("logSec").hidden=!LOG.length;if(!LOG.length)return;
+ const cmp=$("cmp");cmp.replaceChildren(row(["Prompt","Runs","Specific to job","Skills covered","Question types","Repeats","Rated useful","Avg time"],true));
+ for(const v of ["v1","v2"]){const rs=LOG.filter(r=>r.pv===v);if(!rs.length){cmp.append(row([v,"0","–","–","–","–","–","–"]));continue}
+  const u=rs.map(useful).filter(x=>x!==null);
+  cmp.append(row([v,String(rs.length),pct(avg(rs.map(r=>r.spec))),pct(avg(rs.map(r=>r.cov))),avg(rs.map(r=>r.types)).toFixed(1),avg(rs.map(r=>r.dup)).toFixed(1),u.length?pct(avg(u)):"not rated",(avg(rs.map(r=>r.ms))/1000).toFixed(1)+" s"]))}
+ const t=$("runs");t.replaceChildren(row(["When","Job","Prompt","Model","Specific","Skills","Types","Repeats","Rated useful","Time","Tokens in / out","Est. cost"],true));
+ for(const r of [...LOG].reverse()){const u=useful(r);t.append(row([r.at,r.job,r.pv,r.model,pct(r.spec),pct(r.cov),String(r.types),String(r.dup),u===null?"–":pct(u)+" of "+Object.keys(r.ratings).length,(r.ms/1000).toFixed(1)+" s",r.inTok+" / "+r.outTok,cost(r)]))}
+};
+const csv=()=>{const h=["when","job","prompt","model","specific","skills_covered","types","repeats","rated_useful","ratings_count","time_s","tokens_in","tokens_out","est_cost_usd"];
+ const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ return [h.join(",")].concat(LOG.map(r=>{const u=useful(r);const c=cost(r);return[r.at,r.job,r.pv,r.model,r.spec.toFixed(3),r.cov.toFixed(3),r.types,r.dup,u===null?"":u.toFixed(3),Object.keys(r.ratings).length,(r.ms/1000).toFixed(1),r.inTok,r.outTok,c==="–"?"":c.slice(1)].map(q).join(",")})).join("\n")};
+$("copyCsv").addEventListener("click",async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(csv());b.textContent="Copied"}catch(err){b.textContent="Copy failed"}setTimeout(()=>b.textContent="Copy as CSV",2500)});
+$("dlCsv").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv()],{type:"text/csv"}));a.download="interviewfit-eval-log.csv";document.body.append(a);a.click();a.remove()});
+let armed=false;$("clearLog").addEventListener("click",e=>{const b=e.currentTarget;if(!armed){armed=true;b.textContent="Click again to clear";setTimeout(()=>{armed=false;b.textContent="Clear log"},4000);return}LOG.length=0;saveLog();drawLog();armed=false;b.textContent="Clear log"});
+["pin","pout"].forEach(id=>$(id).addEventListener("input",()=>drawLog()));
+drawLog();
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const FILLERS=["um","umm","uh","uhh","like","basically","actually","you know","so yeah","kind of","sort of","i mean","matlab"];
+let active=null;
+window.stopVoice=btn=>{if(active&&active.btn===btn)active.stop()};
+window.toggleVoice=(btn,ta,stats)=>{
+ if(!SR){stats.replaceChildren(el("span",{text:"Voice practice works in Chrome or Edge. You can still type your answer."}));return}
+ if(active&&active.btn===btn){active.stop();return}
+ if(active)active.stop();
+ const rec=new SR();rec.lang=$("vlang").value;rec.continuous=true;rec.interimResults=true;
+ const base=ta.value?ta.value.trim()+" ":"";let finalT="",on=true;const t0=Date.now();
+ const stop=()=>{on=false;try{rec.stop()}catch(e){}btn.setAttribute("aria-pressed","false");btn.textContent="Speak your answer";active=null;
+  const text=finalT.trim();const secs=Math.max(1,Math.round((Date.now()-t0)/1000));const n=(text.match(/\S+/g)||[]).length;
+  const low=" "+text.toLowerCase().replace(/[^a-z\u0900-\u097f ]/g," ")+" ";let f=0;for(const w of FILLERS){f+=(low.split(" "+w+" ").length-1)}
+  stats.replaceChildren(el("span",{text:"Spoke for "+Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0")}),el("span",{text:n+" words"}),el("span",{text:secs>=10?Math.round(n/(secs/60))+" words per minute":"Speak longer to see your pace"}),el("span",{text:f+" filler words"}),el("span",{text:secs<60?"Aim for 1 to 2 minutes":secs>150?"Try to finish within 2 minutes":"Good length"}))};
+ rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalT+=t+" ";else interim+=t}ta.value=base+finalT+interim};
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){on=false;stats.replaceChildren(el("span",{text:"Microphone blocked. Allow microphone access for this page and try again."}))}};
+ rec.onend=()=>{if(on){try{rec.start()}catch(e){stop()}}};
+ try{rec.start()}catch(e){stats.replaceChildren(el("span",{text:"Could not start the microphone."}));return}
+ btn.setAttribute("aria-pressed","true");btn.textContent="Stop and check";stats.replaceChildren(el("span",{text:"Listening… speak your answer"}));
+ active={btn,stop};
+};
+}
+</script>
+</body>
+</html>
